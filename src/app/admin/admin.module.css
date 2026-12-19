@@ -762,3 +762,17 @@
 .loginForm button {
   width: 100%;
 }
+
+.forgot {
+  justify-self: center;
+  padding: 6px 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.forgot:hover,
+.forgot:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+}

@@ -268,4 +268,14 @@ export const migrations: Migration[] = [
       alter table admin_sessions add column if not exists email_code_attempts integer not null default 0;
     `,
   },
+  {
+    version: 6,
+    name: "self-service password reset",
+    // Additive only. After a password is set from a link, emailed 2FA codes stop working until the
+    // person passes 2FA with their app or a recovery code: the link came by email, so the mailbox
+    // alone must never be enough to get in (new password by email + code by email = one factor).
+    sql: `
+      alter table admin_users add column if not exists email_mfa_blocked_at timestamptz;
+    `,
+  },
 ];

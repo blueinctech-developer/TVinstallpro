@@ -13,7 +13,7 @@ export default async function MfaPage() {
   if (u.mfaPassed) redirect("/admin");
   return (
     <MfaShell email={u.email}>
-      <VerifyScreen email={u.email} />
+      <VerifyScreen email={u.email} emailCodeAllowed={u.emailCodeAllowed} />
     </MfaShell>
   );
 }

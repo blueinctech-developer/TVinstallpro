@@ -110,5 +110,28 @@ Every admin account signs in with a password **and** a 6-digit code from an auth
   the CSV export are covered. Codes are rate-limited (8 per account and 30 per IP per 15 minutes), a code can't
   be used twice, and recovery codes are stored only as SHA-256 hashes. Sign-ins, failures, set-ups and resets
   go to the activity log.
+## Forgot password (`/admin/forgot`)
+
+"Forgot your password?" on the sign-in page emails a one-time link to the address on the account. It is built
+so that it can't be used to break in:
+
+- **Same answer for everyone.** The page always says "if that matches an active account, we've emailed a link".
+  The lookup and the email run after the response (`after()`), so the timing doesn't reveal which accounts exist
+  either. The email goes only to the account's own address, never to what was typed.
+- **Rate limits:** 5 requests per IP per 15 minutes, 3 per typed address and 3 per account per hour.
+- **The link:** 256 random bits; only its SHA-256 is stored (`admin_tokens`). It works once, expires after
+  30 minutes, and a new link cancels any older one. In production the link always points at `site.url`, never
+  at the request's Host header, so it can't be redirected to another site. Pages carry `Referrer-Policy: no-referrer`.
+- **After the reset:** every session for that person is signed out, every other open link is cancelled, the
+  owner gets a "your password was changed" email, and the reset is in the activity log.
+- **2FA still applies.** The new session must still pass 2FA. Emailed 2FA codes are switched off for that
+  account (`admin_users.email_mfa_blocked_at`) until it passes 2FA once with the authenticator app or a recovery
+  code, because a new password by email plus a code by email would mean the mailbox alone gets in. Someone who
+  has lost both their phone and their recovery codes asks another administrator for **Reset 2FA**.
+- Admin-made links (Users → **Reset password**) still work as before (72 hours, shown to the admin) and get the
+  same session sign-out and emailed-code block.
+
+## Two-factor storage
+
 - **Storage note:** the authenticator secret is stored as-is in `admin_users.totp_secret` (the app needs the
   original to check codes). Encrypting it at rest would need a new secret key in the hosting environment.

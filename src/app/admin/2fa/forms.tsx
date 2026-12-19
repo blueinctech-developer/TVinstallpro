@@ -162,7 +162,7 @@ export function SetupScreen({ qr, secret, account }: { qr: string; secret: strin
 type Method = "app" | "email" | "recovery";
 
 /** Each sign-in: the app code, with an emailed code or a recovery code as fallbacks. */
-export function VerifyScreen({ email }: { email: string }) {
+export function VerifyScreen({ email, emailCodeAllowed }: { email: string; emailCodeAllowed: boolean }) {
   const [state, action, pending] = useActionState<MfaState, FormData>(verifyMfa, {});
   // A failed resend keeps the earlier code on screen: it still works until it expires.
   const [sent, send, sending] = useActionState<EmailCodeState, FormData>(async (prev, form) => {
@@ -174,7 +174,8 @@ export function VerifyScreen({ email }: { email: string }) {
   const current = `${method}:${method === "email" ? (sent.sentAt ?? "") : ""}`;
   const [triedWith, setTriedWith] = useState("");
   const error = triedWith === current && !pending ? state.error : undefined;
-  const others = (["app", "email", "recovery"] as const).filter((x) => x !== method);
+  // Right after a password reset by email, an emailed code would make the mailbox the only key.
+  const others = (["app", "email", "recovery"] as const).filter((x) => x !== method && (x !== "email" || emailCodeAllowed));
   const switchLabel: Record<Method, string> = {
     app: "Use the app code instead",
     email: "Email me a code instead",
@@ -190,10 +191,17 @@ export function VerifyScreen({ email }: { email: string }) {
         <p className={m.lead}>
           One more step to open the dashboard. Open your authenticator app and enter the current code for TV Install Pro.
         </p>
-        <p className={m.small}>
-          No phone to hand? We can email a one-time code to {email}. You can also use one of the recovery codes you saved when you
-          set this up, or ask another administrator to reset your two-factor sign-in.
-        </p>
+        {emailCodeAllowed ? (
+          <p className={m.small}>
+            No phone to hand? We can email a one-time code to {email}. You can also use one of the recovery codes you saved when you
+            set this up, or ask another administrator to reset your two-factor sign-in.
+          </p>
+        ) : (
+          <p className={m.small}>
+            Your password was just reset by email, so this step needs your authenticator app or one of the recovery codes you saved.
+            Lost both? Ask another administrator to reset your two-factor sign-in.
+          </p>
+        )}
       </section>
       <section className={m.col}>
         {method === "email" && !sent.sentTo ? (

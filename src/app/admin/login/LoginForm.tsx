@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Icon } from "@/components/Icon";
 import { login, type LoginState } from "../actions";
@@ -44,6 +45,9 @@ export function LoginForm() {
       <button type="submit" className="btn" disabled={pending} aria-busy={pending || undefined}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <Link href="/admin/forgot" className={styles.forgot}>
+        Forgot your password?
+      </Link>
     </form>
   );
 }

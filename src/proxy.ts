@@ -25,8 +25,8 @@ export function proxy(req: NextRequest) {
     );
   }
 
-  // Sign-in and the one-time password-link page must open without a session.
-  const isPublic = pathname === "/admin/login" || pathname === "/admin/setup";
+  // Sign-in, "forgot password" and the one-time password-link page must open without a session.
+  const isPublic = pathname === "/admin/login" || pathname === "/admin/forgot" || pathname === "/admin/setup";
   const res =
     !isPublic && !req.cookies.has("tvip_admin") ? NextResponse.redirect(new URL("/admin/login", req.url)) : NextResponse.next();
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
