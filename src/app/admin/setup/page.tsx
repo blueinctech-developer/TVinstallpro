@@ -22,6 +22,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               </h1>
               <p className={styles.sub}>
                 {t.name} · {t.email}. Choose a password of at least 12 characters.
+                {t.purpose === "reset" && " You'll still need your authenticator app or a recovery code to sign in."}
               </p>
             </div>
             <SetupForm token={token} />
@@ -32,9 +33,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               Link <span className="ghost">expired</span>
             </h1>
             <p className={styles.sub}>
-              This password link has already been used or is more than 72 hours old. Ask an administrator for a new one.
+              This password link has already been used or has expired. Each link works once, for a limited time.
             </p>
-            <p style={{ marginTop: 16 }}>
+            <p style={{ marginTop: 16, display: "grid", gap: 8 }}>
+              <Link href="/admin/forgot" className="btn">
+                Get a new link
+              </Link>
               <Link href="/admin/login" className="btn btn--ghost">
                 Go to sign in
               </Link>

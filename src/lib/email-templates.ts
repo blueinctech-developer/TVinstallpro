@@ -308,6 +308,51 @@ export function alertEmail(d: RequestEmailData) {
 
 /* ---------- Two-factor sign-in code for an admin ---------- */
 
+/** Self-service "forgot password" link. Sent only to the account's own address. */
+export function passwordResetEmail(o: { link: string; name: string; minutes: number; siteUrl: string }) {
+  const first = firstName(o.name) || "there";
+  const subject = "Reset your TV Install Pro password";
+  const body = `<tr><td style="padding:32px 0 0">
+      <h1 style="margin:0 0 12px;font-family:${C.font};font-size:22px;line-height:1.3;font-weight:700;color:${C.ink}">Reset your password</h1>
+      ${p(`Hi ${esc(first)}, someone asked to reset the password for your TV Install Pro dashboard account. Use the button below to choose a new one.`)}
+      <div style="padding-top:22px">${button(o.link, "Choose a new password")}</div>
+      ${p(`The link works once and expires in ${o.minutes} minutes. You'll still need your authenticator app or a recovery code to sign in afterwards.`, "padding-top:18px;font-size:14px;color:" + C.muted)}
+      ${p("Didn't ask for this? You can ignore this email: your password stays the same.", "padding-top:10px;font-size:14px;color:" + C.muted)}
+    </td></tr>`;
+  const html = layout({
+    preheader: `Choose a new password. The link expires in ${o.minutes} minutes.`,
+    label: "Password reset",
+    body,
+    footer: `Sent by your website, ${esc(o.siteUrl.replace(/^https?:\/\//, ""))}.`,
+    logoUrl: `${o.siteUrl}/email-logo.png`,
+    homeUrl: o.siteUrl,
+  });
+  const text = `Hi ${first},\n\nSomeone asked to reset the password for your TV Install Pro dashboard account. Choose a new one here:\n\n${o.link}\n\nThe link works once and expires in ${o.minutes} minutes. You'll still need your authenticator app or a recovery code to sign in afterwards.\n\nDidn't ask for this? You can ignore this email: your password stays the same.`;
+  return { subject, html, text };
+}
+
+/** Sent after any password change from a link, so the owner hears about it if it wasn't them. */
+export function passwordChangedEmail(o: { name: string; when: string; siteUrl: string }) {
+  const first = firstName(o.name) || "there";
+  const subject = "Your TV Install Pro password was changed";
+  const body = `<tr><td style="padding:32px 0 0">
+      <h1 style="margin:0 0 12px;font-family:${C.font};font-size:22px;line-height:1.3;font-weight:700;color:${C.ink}">Password changed</h1>
+      ${p(`Hi ${esc(first)}, the password for your TV Install Pro dashboard account was changed on ${esc(o.when)}. Every other device has been signed out.`)}
+      ${p("If this was you, there's nothing else to do.", "padding-top:12px")}
+      ${p("If it wasn't, contact another administrator straight away so they can disable the account and reset your two-factor sign-in.", "padding-top:12px;font-weight:700")}
+    </td></tr>`;
+  const html = layout({
+    preheader: "Your dashboard password was just changed.",
+    label: "Security notice",
+    body,
+    footer: `Sent by your website, ${esc(o.siteUrl.replace(/^https?:\/\//, ""))}.`,
+    logoUrl: `${o.siteUrl}/email-logo.png`,
+    homeUrl: o.siteUrl,
+  });
+  const text = `Hi ${first},\n\nThe password for your TV Install Pro dashboard account was changed on ${o.when}. Every other device has been signed out.\n\nIf this was you, there's nothing else to do.\n\nIf it wasn't, contact another administrator straight away so they can disable the account and reset your two-factor sign-in.`;
+  return { subject, html, text };
+}
+
 export function signInCodeEmail(o: { code: string; name: string; minutes: number; siteUrl: string }) {
   const first = firstName(o.name) || "there";
   const subject = `${o.code} is your TV Install Pro sign-in code`;

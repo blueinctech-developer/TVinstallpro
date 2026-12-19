@@ -21,7 +21,12 @@ const SESSION_DAYS = 7;
 
 export type AdminUser = { id: number; email: string; name: string; role: Role };
 /** A session that has passed the password; it may still owe a 2FA code. */
-export type SessionUser = AdminUser & { mfaEnrolled: boolean; mfaPassed: boolean };
+export type SessionUser = AdminUser & {
+  mfaEnrolled: boolean;
+  mfaPassed: boolean;
+  /** False after a password was set from a link, until 2FA is passed with the app or a recovery code. */
+  emailCodeAllowed: boolean;
+};
 
 const tokenId = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -65,7 +70,8 @@ export const sessionUser = cache(async (): Promise<SessionUser | null> => {
   const [u] = await (await db()).query<SessionUser>(
     `select u.id, u.email, u.name, u.role,
             u.totp_enabled_at is not null as "mfaEnrolled",
-            s.mfa_at is not null as "mfaPassed"
+            s.mfa_at is not null as "mfaPassed",
+            u.email_mfa_blocked_at is null as "emailCodeAllowed"
        from admin_sessions s join admin_users u on u.id = s.user_id
       where s.id = $1 and s.expires_at > now() and not u.disabled`,
     [id],
